@@ -3,29 +3,107 @@ import java.util.Scanner;
 public class Estetica2 {
 
     static Scanner scanner = new Scanner(System.in);
-// Parte de clientes
-    static String clientes() {
 
+// Nombres de los servicios
+    static String[] servicios = {"Corte de cabello", "Shampoo especial","Tinte de cabello", "Peinado"};
+
+// Acumuladores del cliente actual
+    static int cantidadCortes = 0;
+    static int cantidadShampoos = 0;
+    static int cantidadTintes = 0;
+    static int cantidadPeinados = 0;
+    static double subtotal = 0;
+
+// Arreglos Registro de informacion de los clientes
+    static final int MAX = 50;
+    static String[] nombres = new String[MAX];
+    static String[] fechas = new String[MAX];
+    static double[] totales = new double[MAX];
+    static int totalClientes = 0; 
+    
+    
+// Lectura segura de enteros (punto 6)
+    static int leerEntero() {
+        while (!scanner.hasNextInt()) {
+            System.out.print("Por favor, ingresa un número válido: ");
+            scanner.next();          // tira la palabra inválida
+        }
+        int numero = scanner.nextInt();
+        scanner.nextLine();          // limpia el Enter que queda en el buffer
+        return numero;
+    }
+
+// El menu
+    static void mostrarMenu() {
+        System.out.println("===== ESTETICA DOÑA GERTRUDIS CHAN =====");
+        System.out.println("1.- Registrar cliente");
+        System.out.println("2.- Menú de servicios");
+        System.out.println("3.- Pagar");
+        System.out.println("4.- Reporte");
+        System.out.println("5.- Buscar cliente");
+        System.out.println("6.- Salir");
+        System.out.print("Elige una opción: ");
+    }
+    
+// Parte de clientes
+    static String registrarCliente() {
         String nombreCliente;
-        String fechaCita;
 
         System.out.println("===== REGISTRO DE CLIENTE =====");
-        System.out.print("Ingrese su nombre: ");
-        nombreCliente = scanner.nextLine();
-
-        System.out.print("Ingrese la fecha (dia/mes/año): ");
-        fechaCita = scanner.nextLine();
-
-        System.out.println("Datos del cliente registrados\n");
+        do {
+            System.out.print("Ingrese su nombre: ");
+            nombreCliente = scanner.nextLine().trim();
+            if (nombreCliente.isEmpty()) {
+                System.out.println("El nombre no puede quedar vacío.");
+            }
+        } while (nombreCliente.isEmpty());
 
         return nombreCliente;
     }
+
+    static String pedirFecha() {
+        String fechaCita;
+        do {
+            System.out.print("Ingrese la fecha (dia/mes/año): ");
+            fechaCita = scanner.nextLine().trim();
+            if (fechaCita.isEmpty()) {
+                System.out.println("La fecha no puede quedar vacía.");
+            }
+        } while (fechaCita.isEmpty());
+
+        return fechaCita;
+    }
+    
+// Contador y Guardado de Clientes registrados
+
+    static boolean guardarCliente(String nombre, String fecha, double total) {
+    if (totalClientes >= MAX) {
+        return false;
+    }
+    nombres[totalClientes] = nombre;
+    fechas[totalClientes] = fecha;
+    totales[totalClientes] = total;
+    totalClientes++;
+    return true;
+}
+
+// Busqueda de Cliente
+
+static int buscarCliente(String nombreBuscado) {
+    nombreBuscado = nombreBuscado.trim();
+    for (int i = 0; i < totalClientes; i++) {
+        if (nombres[i].equalsIgnoreCase(nombreBuscado)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // Servicios
-  static double servicios(int opcionServicio, int cantidad, double subtotal) {
+    static int precioServicio(int opcion) {
+        int precio = 0;
 
-        double precio = 0;
-
-        switch (opcionServicio) {
+        switch (opcion) {
             case 1:
                 precio = 200;
                 break;
@@ -40,211 +118,271 @@ public class Estetica2 {
                 break;
         }
 
-        return subtotal + (precio * cantidad);
+        return precio;
+    }
+
+    static void mostrarServicios() {
+        System.out.println("===== SERVICIOS =====");
+        for (int i = 0; i < servicios.length; i++) {
+            System.out.println((i + 1) + ".- " + servicios[i] + "  $" + precioServicio(i + 1));
+        }
+        System.out.println("5.- Volver al menu principal");
+        System.out.print("Elige una opción: ");
+    }
+
+    static double agregarServicio(int opcionServicio, int cantidad, double subtotal) {
+        return subtotal + (precioServicio(opcionServicio) * cantidad);
+    }
+
+    static void menuServicios() {
+        int opcionServicio;
+        int cantidad;
+
+        do {
+            mostrarServicios();
+
+            opcionServicio = leerEntero();
+
+            if (opcionServicio >= 1 && opcionServicio <= 4) {
+
+                System.out.print("¿Cuantos? ");
+                cantidad = leerEntero();
+
+                while (cantidad <= 0) {
+                    System.out.print("Debe ser mayor que 0, vuelve a intentarlo ");
+                    cantidad = leerEntero();
+                }
+
+                subtotal = agregarServicio(opcionServicio, cantidad, subtotal);
+
+                switch (opcionServicio) {
+                    case 1:
+                        cantidadCortes += cantidad;
+                        break;
+                    case 2:
+                        cantidadShampoos += cantidad;
+                        break;
+                    case 3:
+                        cantidadTintes += cantidad;
+                        break;
+                    case 4:
+                        cantidadPeinados += cantidad;
+                        break;
+                }
+
+                System.out.println("Subtotal actual: $" + subtotal);
+
+            } else if (opcionServicio == 5) {
+                System.out.println("Regresando al menú principal...");
+            } else {
+                System.out.println("Opción no válida, elige entre 1 y 5");
+            }
+
+        } while (opcionServicio != 5);
     }
 
 // Calculos
-     static double Calculos(double subtotal) {
+    static String pedirCupon() {
+        System.out.println("¿Tiene cupon? (si/no)");
+        return scanner.nextLine();
+    }
 
-        String cupon;
+    static double calcularDescuento(double subtotal, String cupon) {
         double descuento;
-        double iva;
-        double totalPagar;
-        int opcionPago;
-
-        if (subtotal == 0) {
-            System.out.println("Primero debes elegir al menos un servicio");
-            return 0;
-        }
-
-        System.out.println("¿Tiene cupón? (si/no)");
-        cupon = scanner.nextLine();
-
-        if (cupon.equalsIgnoreCase("si")) {
+        if (cupon.trim().equalsIgnoreCase("si")) {
             descuento = 90;
         } else {
             descuento = 0;
         }
+        return descuento;
+    }
 
-        iva = (subtotal - descuento) * 0.16;
-        totalPagar = subtotal - descuento + iva;
+    static double calcularIVA(double subtotal, double descuento) {
+        double iva = (subtotal - descuento) * 0.16;
+        return iva;
+    }
 
-        System.out.println("Descuento: $" + descuento);
-        System.out.println("IVA (16%): $" + iva);
-        System.out.println("Total a pagar: $" + totalPagar);
+    static double calcularTotal(double subtotal, double descuento, double iva) {
+        double totalPagar = subtotal - descuento + iva;
+        return totalPagar;
+    }
 
+    static int pedirFormaPago() {
+        int opcionPago;
         do {
             System.out.println("===== FORMA DE PAGO =====");
             System.out.println("1.- Tarjeta");
             System.out.println("2.- Efectivo");
+            opcionPago = leerEntero();
 
-            opcionPago = scanner.nextInt();
-
-            if (opcionPago == 1) {
-                System.out.println("Pago con tarjeta seleccionado");
-            } else if (opcionPago == 2) {
-                System.out.println("Pago en efectivo seleccionado");
-            } else {
+            if (opcionPago != 1 && opcionPago != 2) {
                 System.out.println("Opción no válida, elige 1 o 2");
             }
-
         } while (opcionPago != 1 && opcionPago != 2);
-
-        System.out.println("Pago registrado. Total: $" + totalPagar);
-
-        return totalPagar;
+        return opcionPago;
     }
-// reporte
 
-static void Reporte(String nombreCliente, String fechaCita,
+// reporte
+    static void imprimirReporte(String nombreCliente, String fechaCita,
             int cantidadCortes, int cantidadShampoos,
             int cantidadTintes, int cantidadPeinados,
             double subtotal, double descuento, double iva,
             double totalPagar, int opcionPago) {
 
-        if (subtotal == 0) {
-            System.out.println("Primero debes elegir al menos un servicio");
-        } else {
+        System.out.println("===== ESTETICA DOÑA GERTRUDIS CHAN =====");
+        System.out.println("Ticket de servicio");
+        System.out.println("Cliente: " + nombreCliente);
+        System.out.println("Fecha: " + fechaCita);
+        System.out.println("Cortes de cabello: " + cantidadCortes);
+        System.out.println("Shampoos especiales: " + cantidadShampoos);
+        System.out.println("Tintes de cabello: " + cantidadTintes);
+        System.out.println("Peinados: " + cantidadPeinados);
+        System.out.println("Subtotal: $" + subtotal);
+        System.out.println("Descuento: $" + descuento);
+        System.out.println("IVA (16%): $" + iva);
+        System.out.println("Total a pagar: $" + totalPagar);
 
-            System.out.println("===== ESTETICA DOÑA GERTRUDIS CHAN =====");
-            System.out.println("Ticket de servicio");
-            System.out.println("Cliente: " + nombreCliente);
-            System.out.println("Fecha: " + fechaCita);
-            System.out.println("Cortes de cabello: " + cantidadCortes);
-            System.out.println("Shampoos especiales: " + cantidadShampoos);
-            System.out.println("Tintes de cabello: " + cantidadTintes);
-            System.out.println("Peinados: " + cantidadPeinados);
-            System.out.println("Subtotal: $" + subtotal);
-            System.out.println("Descuento: $" + descuento);
-            System.out.println("IVA (16%): $" + iva);
-            System.out.println("Total a pagar: $" + totalPagar);
-
-            if (opcionPago == 1) {
-                System.out.println("Forma de pago: Tarjeta");
-            } else if (opcionPago == 2) {
-                System.out.println("Forma de pago: Efectivo");
-            }
+        if (opcionPago == 1) {
+            System.out.println("Forma de pago: Tarjeta");
+        } else if (opcionPago == 2) {
+            System.out.println("Forma de pago: Efectivo");
         }
     }
 
 // salir
-
-  static void Salir() {
+    static void mostrarDespedida() {
         System.out.println("¡Gracias por visitar Estética Doña Gertrudis Chan!");
     }
-    
-//main
-public static void main(String[] args) {
+
+// main
+    public static void main(String[] args) {
 
         int opcion = 0;
-        int opcionServicio;
-        int cantidad;
+        boolean pagado = false;
+        boolean clienteRegistrado = false;
 
         String nombreCliente = "";
         String fechaCita = "";
+        String cupon = "";
 
-        int cantidadCortes = 0;
-        int cantidadShampoos = 0;
-        int cantidadTintes = 0;
-        int cantidadPeinados = 0;
+        // Copia del ticket pagado (para el reporte)
+        int ticketCortes = 0;
+        int ticketShampoos = 0;
+        int ticketTintes = 0;
+        int ticketPeinados = 0;
+        double ticketSubtotal = 0;
 
-        double subtotal = 0;
         double descuento = 0;
         double iva = 0;
         double totalPagar = 0;
         int opcionPago = 0;
 
         do {
-            System.out.println("===== ESTETICA DOÑA GERTRUDIS CHAN =====");
-            System.out.println("1.- Registrar cliente");
-            System.out.println("2.- Menú de servicios");
-            System.out.println("3.- Pagar");
-            System.out.println("4.- Reporte");
-            System.out.println("5.- Salir");
-            System.out.print("Elige una opción: ");
-
-            while (!scanner.hasNextInt()) {
-                System.out.print("Por favor, ingresa un número válido: ");
-                scanner.next();
-            }
-
-            opcion = scanner.nextInt();
-            scanner.nextLine();
+            mostrarMenu();
+            opcion = leerEntero();
 
             switch (opcion) {
 
                 case 1:
-                    nombreCliente = clientes();
+                    nombreCliente = registrarCliente();
+                    fechaCita = pedirFecha();
+                    pagado = false;
+                    clienteRegistrado = true;
+
+                    // Reiniciar acumuladores
+                    subtotal = 0;
+                    cantidadCortes = 0;
+                    cantidadShampoos = 0;
+                    cantidadTintes = 0;
+                    cantidadPeinados = 0;
+
+                    System.out.println("Datos del cliente registrados\n");
                     break;
 
                 case 2:
-                    do {
-                        System.out.println("===== SERVICIOS =====");
-                        System.out.println("1.- Corte de cabello  $200");
-                        System.out.println("2.- Shampoo especial  $92");
-                        System.out.println("3.- Tinte de cabello  $350");
-                        System.out.println("4.- Peinado           $150");
-                        System.out.println("5.- Volver al menú principal");
-
-                        opcionServicio = scanner.nextInt();
-
-                        if (opcionServicio >= 1 && opcionServicio <= 4) {
-
-                            System.out.print("¿Cuántos? ");
-                            cantidad = scanner.nextInt();
-
-                            while (cantidad <= 0) {
-                                System.out.print("Debe ser mayor que 0. Intenta de nuevo: ");
-                                cantidad = scanner.nextInt();
-                            }
-
-                            subtotal = servicios(opcionServicio, cantidad, subtotal);
-
-                            switch (opcionServicio) {
-                                case 1:
-                                    cantidadCortes += cantidad;
-                                    break;
-                                case 2:
-                                    cantidadShampoos += cantidad;
-                                    break;
-                                case 3:
-                                    cantidadTintes += cantidad;
-                                    break;
-                                case 4:
-                                    cantidadPeinados += cantidad;
-                                    break;
-                            }
-
-                            System.out.println("Subtotal actual: $" + subtotal);
-
-                        } else if (opcionServicio == 5) {
-                            System.out.println("Regresando al menú principal...");
-                        } else {
-                            System.out.println("Opción no válida, elige entre 1 y 5");
-                        }
-
-                    } while (opcionServicio != 5);
+                    if (!clienteRegistrado) {
+                        System.out.println("Primero debes registrar un cliente");
+                    } else if (pagado) {
+                        System.out.println("Este ticket ya está pagado. Registra un cliente nuevo.");
+                    } else {
+                        menuServicios();
+                    }
                     break;
 
                 case 3:
-                    totalPagar = Calculos(subtotal);
+                    if (!clienteRegistrado) {
+                        System.out.println("Primero debes registrar un cliente");
+                    } else if (pagado) {
+                        System.out.println("Este ticket ya está pagado. Registra un cliente nuevo para empezar otro.");
+                    } else if (subtotal == 0) {
+                        System.out.println("Primero debes elegir al menos un servicio");
+                    } else {
+                        cupon = pedirCupon();
+                        descuento = calcularDescuento(subtotal, cupon);
+                        iva = calcularIVA(subtotal, descuento);
+                        totalPagar = calcularTotal(subtotal, descuento, iva);
+                        opcionPago = pedirFormaPago();
+                        
+                        // LLamado a Guardado de cliente
+                        boolean guardado = guardarCliente(nombreCliente, fechaCita, totalPagar);
+                        if (!guardado) {
+                            System.out.println("No hay espacio para más clientes");
+                        } else {
+                        // Guardar copia del ticket para el reporte
+                        ticketSubtotal = subtotal;
+                        ticketCortes = cantidadCortes;
+                        ticketShampoos = cantidadShampoos;
+                        ticketTintes = cantidadTintes;
+                        ticketPeinados = cantidadPeinados;
+
+                        // Reiniciar acumuladores al terminar el pago
+                        subtotal = 0;
+                        cantidadCortes = 0;
+                        cantidadShampoos = 0;
+                        cantidadTintes = 0;
+                        cantidadPeinados = 0;
+
+                        pagado = true;
+                        System.out.println("Pago registrado");
+                    }
+                    }
                     break;
 
                 case 4:
-                    Reporte(nombreCliente, fechaCita,
-                            cantidadCortes, cantidadShampoos,
-                            cantidadTintes, cantidadPeinados,
-                            subtotal, descuento, iva, totalPagar, opcionPago);
+                    if (!clienteRegistrado) {
+                        System.out.println("Primero debes registrar un cliente");
+                    } else if (!pagado) {
+                        System.out.println("Primero debes pagar antes de ver el reporte");
+                    } else {
+                        imprimirReporte(nombreCliente, fechaCita,
+                                ticketCortes, ticketShampoos,
+                                ticketTintes, ticketPeinados,
+                                ticketSubtotal, descuento, iva, totalPagar, opcionPago);
+                    }
+                    break;
+    
+                case 5:
+                System.out.println("Nombre a buscar");
+                String nombreBuscado = scanner.nextLine();
+                int posicion = buscarCliente(nombreBuscado);
+                
+                if (posicion == -1) {
+                    System.out.println("Cliente no encontrado");
+                } else {
+                    System.out.println("Cliente: " + nombres[posicion]);
+                    System.out.println("Fecha: " + fechas[posicion]);
+                    System.out.println("Total: $" + totales[posicion]);
+                }
                     break;
 
-                case 5:
-                    Salir();
+                case 6:
+                    mostrarDespedida();
                     break;
 
                 default:
-                    System.out.println("Opción no válida, elige entre 1 y 5\n");
+                    System.out.println("Opción no válida, elige entre 1 y 6\n");
             }
 
-        } while (opcion != 5);
+        } while (opcion != 6);
     }
 }
